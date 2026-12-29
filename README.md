@@ -40,6 +40,8 @@ development of the AArch64 port.
 	pkg:/developer/java/openjdk8 \
 	pkg:/developer/parser/bison \
 	pkg:/file/gnu-coreutils \
+	pkg:/text/gnu-gettext \
+	pkg:/text/gnu-sed \
 	pkg:/library/mpc \
 	pkg:/library/perl-5/xml-parser \
 	pkg:/library/security/openssl-11 \

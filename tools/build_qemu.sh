@@ -62,7 +62,13 @@ sudo zpool export $POOL
 
 print "Populating boot"
 # Format the FAT partition and copy in the boot files.
-yes | sudo mkfs -F pcfs -o fat=32,b=bootfs $FAT_RAW
+# /boot/pmbr required by mkfs_pcfs is absent in arm64 host, fake it.
+dd if=/dev/zero of=/tmp/pmbr.$$ bs=512 count=1 2>/dev/null
+# Write MBR/VBR boot signature:
+printf '\353\130\220' | dd of=/tmp/pmbr.$$ bs=1 seek=0 conv=notrunc 2>/dev/null
+printf '\125\252' | dd of=/tmp/pmbr.$$ bs=1 seek=510 conv=notrunc 2>/dev/null
+yes | sudo mkfs -F pcfs -o fat=32,b=bootfs,B=/tmp/pmbr.$$ $FAT_RAW
+rm -f /tmp/pmbr.$$
 sudo mount -F pcfs $FAT_BLK $MNT
 mkdir -p $MNT/EFI/BOOT
 cp $PWD/illumos-gate/proto/root_aarch64/boot/loader64.efi \
