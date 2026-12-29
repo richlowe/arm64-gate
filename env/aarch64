@@ -131,6 +131,10 @@ if [[ ${MACH} == ${NATIVE_MACH} ]]; then
 	export ENABLE_SMATCH=1
 fi
 
+if [[ ${NATIVE_MACH} == "aarch64" ]]; then
+	export ENABLE_SMATCH=0
+fi
+
 ONNV_BUILDNUM=$(date +%Y%m%d%H%M);		export ONNV_BUILDNUM
 PKGVERS_BRANCH=999999.$(date +%Y.%-m.%-e.%-H.%-M);	export PKGVERS_BRANCH
 
@@ -303,7 +307,12 @@ export LOGFILE="$ATLOG/nightly.log"
 #  totally freed itself, we can remove this reference.
 #
 # Location of encumbered binaries.
-export ON_CLOSED_BINS="/opt/onbld/closed"
+if [[ ${NATIVE_MACH} != "aarch64" ]]; then
+	export ON_CLOSED_BINS="/opt/onbld/closed"
+fi
+if [[ ${NATIVE_MACH} == "aarch64" ]]; then
+	export CLOSED_IS_PRESENT=no
+fi
 
 # REF_PROTO_LIST - for comparing the list of stuff in your proto area
 # with. Generally this should be left alone, since you want to see differences
@@ -381,4 +390,10 @@ if [[ "$ENABLE_SMATCH" == "1" ]]; then
 	export sparc_SHADOW_CCS="$sparc_SHADOW_CCS smatch,$SMATCHBIN,smatch"
 	export i386_SHADOW_CCS="$i386_SHADOW_CCS smatch,$SMATCHBIN,smatch"
 	export aarch64_SHADOW_CCS="$aarch64_SHADOW_CCS smatch,$SMATCHBIN,smatch"
+fi
+
+# Some pkgs are still missing in aarch64 repos, like texinfo and pkg-config,
+# so they would be built and installed manually to /usr/local.
+if [[ ${NATIVE_MACH} == "aarch64" ]]; then
+	export PATH="$PATH:/usr/local/bin"
 fi
